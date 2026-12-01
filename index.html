@@ -125,6 +125,16 @@
       // GitHub Pages: WebGL.data outgrew GitHub Pages' Git-LFS serving ceiling
       // (150MB+, consistent 503 on every fresh fetch) — see CLAUDE.md 29/08/2026.
       var buildUrl = "https://cdn.theconquest.com.au/Build";
+      // 01/12/2026 (Lucas, iPhone Safari): o primeiro toque no Share abria "An error occurred running the Unity content...
+      // Script error.". Erro sem arquivo e sem objeto só vem de um script de FORA da página (o Safari roda os das extensões
+      // do menu Share aqui dentro); os do jogo chegam com arquivo e pilha. O Unity mostrava como se fosse dele. Registrado
+      // antes do loader, este ouvinte engole só esse caso.
+      window.addEventListener("error", function (e) {
+        if (!e.error && !e.filename && /^Script error\.?$/.test(e.message || "")) {
+          console.warn("Erro de script de fora da página, ignorado.");
+          e.stopImmediatePropagation();
+        }
+      });
       // Loader sempre fresco (26/09/2026): o navegador reaproveitava um WebGL.loader.js antigo
       // do cache HTTP (sem o descompressor) contra arquivos novos comprimidos — "Failed to parse
       // binary data file ... still gzip-compressed". O resto passa pelo cache do Unity, que
@@ -145,19 +155,9 @@
         productName: "The_Conquest_Client",
         productVersion: "0.1.0",
         showBanner: unityShowBanner,
-        // 01/10/2026 (Lucas, iPhone Safari): tapping Safari's own Share icon threw a
-        // one-time "script error" popup with a Close button, the very first tap per page
-        // load, whether the game had finished loading or not — Close still leaves Add to
-        // Home Screen etc. working fine right after. Best-reasoned cause: Safari tries to
-        // snapshot the page (including the WebGL <canvas>) for the share-sheet link
-        // preview, and Unity's default WebGL context doesn't keep the previous frame's
-        // buffer around for readback (preserveDrawingBuffer defaults to false, the
-        // cheaper choice). Turning it on lets that snapshot actually read real pixels
-        // instead of failing.
-        // 01/12/2026 (calor no iPhone): guardar o quadro custa uma cópia da tela inteira por quadro. O app da
-        // tela inicial não tem o botão Share, então lá fica desligado; "?pdb=0" / "?pdb=1" força, pra medir.
-        preserveDrawingBuffer: /[?&]pdb=1/.test(location.search)
-          || !(/[?&]pdb=0/.test(location.search) || window.navigator.standalone === true || window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches),
+        // 01/12/2026: guardar o quadro custa uma cópia da tela inteira por quadro (calor no iPhone). Tinha sido ligado em
+        // 01/10 como palpite contra o aviso do Share, que continuou; a causa está no filtro logo acima. "?pdb=1" religa.
+        preserveDrawingBuffer: /[?&]pdb=1/.test(location.search),
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
         //    // Return 'true' if you handled this error and don't want Unity
