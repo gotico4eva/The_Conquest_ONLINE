@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Conquest: your first match</title>
+<meta name="description" content="Play one match of The Conquest, then say honestly what went wrong. 3 minutes.">
+<meta property="og:title" content="The Conquest: your first match">
+<meta property="og:description" content="Play one match, then say honestly what went wrong. 3 minutes.">
+<meta property="og:image" content="https://play.theconquest.com.au/icons/share.png">
+<meta property="og:url" content="https://play.theconquest.com.au/review/">
+<link rel="shortcut icon" href="../TemplateData/favicon.ico">
+<style>
+:root{--bg:#14100f;--paper:#efe4cb;--ink:#241a14;--soft:#665342;--line:#b9a582;--red:#8e2f24;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:640px;margin:0 auto;padding:20px 20px 60px;background:var(--paper);min-height:100vh}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:flex-end;gap:14px;margin-bottom:14px}
+.top button{background:none;border:0;border-bottom:2px solid transparent;font:inherit;font-size:15px;color:var(--soft);padding:8px 2px;cursor:pointer}
+.top button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+.play{display:block;text-align:center;padding:14px;background:var(--red);color:#fff;text-decoration:none;font-weight:bold;margin:18px 0 10px}
+.small{font-size:15px;color:var(--soft)}
+.q{border-top:1px solid var(--line);padding:20px 0}
+.q .t{font-weight:bold;display:block;margin-bottom:8px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:#fffaf0;border:1px solid var(--line);padding:10px;border-radius:2px}
+textarea{min-height:84px;resize:vertical}
+.o{display:flex;flex-wrap:wrap;gap:8px}
+.o label{position:relative;border:1px solid var(--line);background:#fffaf0;padding:9px 13px;cursor:pointer;min-width:46px;text-align:center}
+.o input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.o label.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.o label:focus-within,button:focus-visible,a:focus-visible,textarea:focus-visible,input[type=text]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#send{width:100%;font:inherit;font-weight:bold;padding:15px;background:var(--ink);color:var(--paper);border:0;cursor:pointer}
+#send:disabled{opacity:.55}
+#msg{margin-top:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><button type="button" id="l-en">English</button><button type="button" id="l-pt">Português</button></div>
+<div id="done" hidden><h1 data-t="doneT"></h1><p data-t="doneP"></p></div>
+<div id="form">
+<h1 data-t="h"></h1>
+<p data-t="intro"></p>
+<a class="play" href="https://play.theconquest.com.au/" target="_blank" rel="noopener" data-t="play"></a>
+<p class="small" data-t="how"></p>
+<form id="f" novalidate><div id="qs"></div>
+<button id="send" type="submit" data-t="send"></button>
+<p id="msg" role="status"></p><textarea id="copy" readonly hidden></textarea>
+<p class="small" data-t="priv"></p></form>
+</div>
+</main>
+<script>
+(function () {
+  var T = {
+    en: {
+      h: "Tell me what went wrong",
+      intro: "I've played my own game so many times that I can't see it any more. You can. Play one match, get as far as you get, then answer what you can. Nothing here hurts my feelings: “I closed it after two minutes because…” is the most useful answer there is.",
+      play: "Play The Conquest",
+      how: "Free, in your browser, nothing to install. Choose Play Local, pick a hero and fight the bots. If you came from Instagram, open this page in Chrome or Safari and turn your phone sideways to play. Then come back here: it takes about 3 minutes.",
+      send: "Send", sending: "Sending…", need: "Answer at least one question first.",
+      fail: "It didn't send. Try again, or copy the text below and send it to me.",
+      priv: "For adults (18+). No account, no e-mail. Your answers go only to me, the person who makes the game, with the date, your country and your device type. I may quote them without your name.",
+      doneT: "Thank you. Really.", doneP: "I read every one of these. You can close this page."
+    },
+    pt: {
+      h: "Me conta o que deu errado",
+      intro: "Eu já joguei o meu jogo tantas vezes que não enxergo mais. Você enxerga. Joga uma partida, vai até onde der, e responde o que conseguir. Nada aqui me ofende: “fechei depois de dois minutos porque…” é a resposta mais útil que existe.",
+      play: "Jogar The Conquest",
+      how: "De graça, no navegador, sem instalar nada. Escolhe Jogar Local, pega um herói e luta com os bots. Se você veio do Instagram, abre esta página no Chrome ou no Safari e vira o celular de lado pra jogar. Depois volta aqui: leva uns 3 minutos.",
+      send: "Enviar", sending: "Enviando…", need: "Responde pelo menos uma pergunta antes.",
+      fail: "Não foi. Tenta de novo, ou copia o texto aqui embaixo e me manda.",
+      priv: "Para maiores de 18 anos. Sem conta, sem e-mail. As respostas vão só pra mim, que faço o jogo, com a data, o seu país e o tipo do aparelho. Posso citar sem o seu nome.",
+      doneT: "Valeu. De verdade.", doneP: "Eu leio todas. Pode fechar a página."
+    }
+  };
+  var Q = [
+    { id: "device", en: "Where did you play?", pt: "Onde você jogou?", o: [["Computer", "Computador"], ["Phone", "Celular"], ["Tablet", "Tablet"]] },
+    { id: "got", en: "How far did you get?", pt: "Até onde você foi?", o: [["It didn't open", "Não abriu"], ["Only the menu", "Só o menu"], ["Closed it in the first minutes", "Fechei nos primeiros minutos"], ["Half a match", "Meia partida"], ["A whole match", "Uma partida inteira"], ["More than one", "Mais de uma"]] },
+    { id: "tutorial", en: "Did you do the tutorial?", pt: "Você fez o tutorial?", o: [["All of it", "Inteiro"], ["Started and left", "Comecei e saí"], ["Skipped it", "Pulei"], ["Didn't see it", "Nem vi"]] },
+    { id: "why_tutorial", en: "If you skipped it or left, why?", pt: "Se pulou ou saiu, por quê?" },
+    { id: "stuck", en: "What was the first moment you didn't know what to do?", pt: "Qual foi o primeiro momento em que você não soube o que fazer?" },
+    { id: "squint", en: "What was hard to read or see? A card, a number, a button, a piece on the board…", pt: "O que foi difícil de ler ou enxergar? Uma carta, um número, um botão, uma peça no tabuleiro…" },
+    { id: "bored", en: "When did you get bored, or just wait?", pt: "Quando você ficou entediado, ou só esperando?" },
+    { id: "why_hit", en: "When something hurt you, did you understand why?", pt: "Quando algo te machucou, você entendeu por quê?", o: [["Always", "Sempre"], ["Mostly", "Quase sempre"], ["Rarely", "Raramente"], ["Never", "Nunca"]] },
+    { id: "wanted", en: "What did you want to do that the game didn't let you, or you couldn't find?", pt: "O que você quis fazer e o jogo não deixou, ou você não achou?" },
+    { id: "fun", en: "What was the best moment? “None” is a valid answer.", pt: "Qual foi o melhor momento? “Nenhum” é uma resposta válida." },
+    { id: "friend", en: "Explain the game to a friend in one sentence.", pt: "Explica o jogo pra um amigo numa frase." },
+    { id: "hero", en: "Which hero did you play, and which one is most you?", pt: "Com qual herói você jogou, e qual tem mais a sua cara?", line: 1 },
+    { id: "again", en: "Would you play again? 0 = never, 10 = right now", pt: "Você jogaria de novo? 0 = nunca, 10 = agora", n: 1 },
+    { id: "change", en: "If you could change only one thing, what would it be?", pt: "Se você pudesse mudar uma coisa só, o que seria?" },
+    { id: "name", en: "Name or nickname, only if you want", pt: "Nome ou apelido, só se quiser", line: 1 }
+  ];
+  var KEY = "conquest.review.v1", lang = /^pt/i.test(navigator.language || "") ? "pt" : "en", A = {}, t0 = Date.now(), busy = false;
+  try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); A = s.a || {}; if (T[s.l]) lang = s.l; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ a: A, l: lang })); } catch (e) {} }
+  function el(n, p, c) { var e = document.createElement(n); for (var k in p) e[k] = p[k]; (c || []).forEach(function (x) { e.appendChild(x); }); return e; }
+  function draw() {
+    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+    document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T[lang][e.dataset.t]; });
+    ["en", "pt"].forEach(function (l) { $("l-" + l).setAttribute("aria-pressed", String(l === lang)); });
+    if (busy) $("send").textContent = T[lang].sending;
+    $("qs").textContent = "";
+    Q.forEach(function (q) {
+      var opts = null, i;
+      if (q.o) opts = q.o.map(function (o) { return [o[0], lang === "pt" ? o[1] : o[0]]; });
+      if (q.n) { opts = []; for (i = 0; i <= 10; i++) opts.push([String(i), String(i)]); }
+      var title = el(opts ? "div" : "label", { className: "t", textContent: q[lang], id: "t-" + q.id }), field;
+      if (opts) {
+        field = el("div", { className: "o" });
+        field.setAttribute("role", "radiogroup");
+        field.setAttribute("aria-labelledby", title.id);
+        opts.forEach(function (o) {
+          var input = el("input", { type: "radio", name: q.id, value: o[0], checked: A[q.id] === o[0] });
+          var lab = el("label", { className: input.checked ? "on" : "" }, [input, document.createTextNode(o[1])]);
+          input.onchange = function () {
+            A[q.id] = o[0]; save();
+            Array.prototype.forEach.call(field.children, function (x) { x.className = x === lab ? "on" : ""; });
+          };
+          field.appendChild(lab);
+        });
+      } else {
+        field = q.line ? el("input", { type: "text", maxLength: 120 }) : el("textarea", { maxLength: 1500 });
+        field.id = "q-" + q.id; title.htmlFor = field.id; field.value = A[q.id] || "";
+        field.oninput = function () { A[q.id] = field.value; save(); };
+      }
+      $("qs").appendChild(el("div", { className: "q" }, [title, field]));
+    });
+  }
+  function one(x) { return String(x || "").replace(/\s+/g, " ").trim(); }
+  // Mesmo formato do "Reportar um problema" (Server/report-inbox): lido por tools/reports/pull_reports.sh.
+  function text() {
+    var out = ["The Conquest - new player review", "utc: " + new Date().toISOString(), "versao: review page v1 (" + lang + ")", "sala: review", "rodada: -",
+      "categoria: New player review", "nota: " + (one(A.stuck) || one(A.change) || one(A.got)).slice(0, 160),
+      "minutos: " + Math.round((Date.now() - t0) / 60000), "tela: " + screen.width + "x" + screen.height, "aparelho: " + one(navigator.userAgent).slice(0, 160), "---"];
+    Q.forEach(function (q) { var a = one(A[q.id]); if (a) out.push(q.id + ": " + a); });
+    return out.join("\n");
+  }
+  ["en", "pt"].forEach(function (l) { $("l-" + l).onclick = function () { lang = l; save(); draw(); }; });
+  $("f").onsubmit = function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    if (!Q.some(function (q) { return q.id !== "name" && one(A[q.id]); })) { $("msg").textContent = T[lang].need; return; }
+    busy = true; $("send").disabled = true; $("send").textContent = T[lang].sending; $("msg").textContent = ""; $("copy").hidden = true;
+    var body = text(), c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 20000);
+    fetch("https://reports.theconquest.com.au/report", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body, signal: c.signal })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        A = {}; save(); $("form").hidden = true; $("done").hidden = false; window.scrollTo(0, 0);
+      })
+      .catch(function () { $("msg").textContent = T[lang].fail; $("copy").value = body; $("copy").hidden = false; })
+      .then(function () { clearTimeout(timer); busy = false; $("send").disabled = false; $("send").textContent = T[lang].send; });
+  };
+  draw();
+})();
+</script>
+</body>
+</html>
