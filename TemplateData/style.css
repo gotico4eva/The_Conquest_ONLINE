@@ -2,7 +2,7 @@ body { padding: 0; margin: 0 }
 #unity-container { position: absolute }
 #unity-container.unity-desktop { left: 50%; top: 50%; transform: translate(-50%, -50%) }
 #unity-container.unity-mobile { position: fixed; left: 0; top: 0; width: 100%; height: 100% }
-#unity-canvas { background: #231F20 }
+#unity-canvas { background: #000 }
 /* display:block (25/09/2026): a canvas is inline by default, which adds a few pixels of
    text-baseline space under it. That made the mobile page slightly taller than the
    screen, i.e. scrollable, and a scrolled page is exactly what shifted the picture away
@@ -11,7 +11,7 @@ body { padding: 0; margin: 0 }
 .unity-mobile #unity-canvas { display: block; width: 100%; height: 100%; touch-action: none }
 /* The page itself can never scroll on mobile; the dark background also fills the side
    strips iOS leaves around the notch in landscape (it used to be white). */
-html.unity-mobile-page, html.unity-mobile-page body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #231F20 }
+html.unity-mobile-page, html.unity-mobile-page body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #000 }
 html.unity-mobile-page body { position: fixed; left: 0; top: 0 }
 /* Carregador e falha com a marca do jogo (29/10/2026): fundo da página, ouro do HUD (0.94, 0.75, 0.25), Cinzel do jogo. */
 @font-face { font-family: "Cinzel"; src: url('Cinzel.ttf') format('truetype'); font-display: swap }
