@@ -232,6 +232,14 @@
         window.addEventListener("resize", scheduleFit);
         window.addEventListener("orientationchange", scheduleFit);
         window.addEventListener("pageshow", scheduleFit);
+        // Back from another app (Lucas 18/12/2026: left the game in portrait, came back in landscape and the HUD stayed laid out
+        // for the old shape): the rotation happened while the tab was hidden, so no resize fired once it became visible again.
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) {
+            scheduleFit();
+          }
+        });
+        window.addEventListener("focus", scheduleFit);
         document.addEventListener("focusout", scheduleFit);
         if (window.visualViewport) {
           window.visualViewport.addEventListener("resize", scheduleFit);
